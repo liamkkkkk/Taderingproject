@@ -1,0 +1,21 @@
+"""
+Configuration module for Tendering Multi-Agent System.
+"""
+
+from config.prompts import (
+    RAG_RETRIEVAL_PROMPT,
+    CHAPTER_GENERATION_PROMPTS,
+    MCP_COMPLIANCE_PROMPT,
+    STREAMING_UPDATE_TEMPLATE,
+    COORDINATOR_PROMPT,
+    SUMMARY_PROMPT
+)
+
+__all__ = [
+    'RAG_RETRIEVAL_PROMPT',
+    'CHAPTER_GENERATION_PROMPTS',
+    'MCP_COMPLIANCE_PROMPT',
+    'STREAMING_UPDATE_TEMPLATE',
+    'COORDINATOR_PROMPT',
+    'SUMMARY_PROMPT'
+]

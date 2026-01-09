@@ -1,0 +1,86 @@
+# Application Configuration
+app:
+  name: "Tendering Multi-Agent System"
+  version: "1.0.0"
+  debug: true
+
+# LLM Configuration
+llm:
+  provider: "openai"
+  model: "gpt-4"
+  temperature: 0.7
+  max_tokens: 2000
+  api_key: "${OPENAI_API_KEY}"
+
+# RAG Configuration
+rag:
+  vector_weight: 0.5  # Weight for vector search
+  fulltext_weight: 0.5  # Weight for full-text search
+  top_k: 5  # Number of results to retrieve
+  rerank: true  # Enable reranking
+
+# ChromaDB Configuration
+chromadb:
+  persist_directory: "./data/chroma"
+  collection_name: "tendering_docs"
+  embedding_model: "text-embedding-ada-002"
+
+# Elasticsearch Configuration
+elasticsearch:
+  hosts: ["http://localhost:9200"]
+  index_name: "tendering_index"
+  username: ""
+  password: ""
+
+# MCP Configuration
+mcp:
+  enabled: true
+  servers:
+    - name: "compliance_knowledge"
+      url: "http://localhost:8080/mcp"
+      timeout: 30
+    - name: "legal_regulations"
+      url: "http://localhost:8081/mcp"
+      timeout: 30
+
+# Agent Configuration
+agents:
+  chapters:
+    - name: "project_background"
+      description: "项目背景与需求分析"
+      agent_type: "react"
+    - name: "technical_requirements"
+      description: "技术规格要求"
+      agent_type: "react"
+    - name: "business_terms"
+      description: "商务条款"
+      agent_type: "react"
+    - name: "evaluation_criteria"
+      description: "评标标准"
+      agent_type: "react"
+    - name: "contract_terms"
+      description: "合同条款"
+      agent_type: "react"
+  
+  max_concurrent: 3  # Maximum concurrent agents
+  timeout: 300  # Agent timeout in seconds
+
+# Streaming Configuration
+streaming:
+  enabled: true
+  heartbeat_interval: 15  # SSE heartbeat interval in seconds
+  buffer_size: 1024
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8080"
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "./logs/app.log"

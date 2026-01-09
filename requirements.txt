@@ -1,0 +1,31 @@
+# Core Dependencies
+langchain>=0.1.0
+langchain-openai>=0.0.5
+langchain-community>=0.0.20
+
+# Vector Database
+chromadb>=0.4.22
+
+# Full-text Search
+elasticsearch>=8.11.0
+
+# Web Framework
+fastapi>=0.109.0
+uvicorn>=0.27.0
+python-multipart>=0.0.6
+
+# Async Support
+aiohttp>=3.9.1
+sse-starlette>=1.8.2
+
+# Utilities
+pyyaml>=6.0.1
+python-dotenv>=1.0.0
+tenacity>=8.2.3
+
+# MCP Support
+mcp>=0.9.0
+
+# Data Processing
+numpy>=1.26.2
+pandas>=2.1.4

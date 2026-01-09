@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>招标文件生成系统 - 多智能体并行框架</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .left-panel, .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .progress-container {
+            background: #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 30px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .log-container {
+            background: #1a1a2e;
+            color: #00ff88;
+            padding: 20px;
+            border-radius: 10px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .log-entry {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-left: 3px solid #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .log-entry.success {
+            border-left-color: #00ff88;
+        }
+
+        .log-entry.error {
+            border-left-color: #ff4444;
+            color: #ff4444;
+        }
+
+        .log-entry.warning {
+            border-left-color: #ffbb33;
+            color: #ffbb33;
+        }
+
+        .chapter-progress {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .chapter-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .chapter-card.active {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .chapter-card.completed {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .chapter-card.failed {
+            border-color: #ff4444;
+            background: rgba(255, 68, 68, 0.05);
+        }
+
+        .chapter-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .chapter-status {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📄 招标文件生成系统</h1>
+            <p>基于Langchain的多智能体并行生成框架 | RAG混合检索 | MCP实时校验 | SSE流式输出</p>
+        </header>
+
+        <div class="content">
+            <div class="left-panel">
+                <div class="card">
+                    <h2>📋 项目信息</h2>
+                    <form id="projectForm">
+                        <div class="form-group">
+                            <label for="projectName">项目名称 *</label>
+                            <input type="text" id="projectName" required placeholder="例如：市政府采购项目">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">项目描述 *</label>
+                            <textarea id="description" required placeholder="描述项目的整体背景和目标"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="requirements">关键需求 *</label>
+                            <textarea id="requirements" required placeholder="列出项目的主要需求和范围"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="techDomain">技术领域</label>
+                            <input type="text" id="techDomain" placeholder="例如：软件开发、基础设施建设">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="budget">预算范围</label>
+                            <input type="text" id="budget" placeholder="例如：500万元">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contractType">合同类型</label>
+                            <select id="contractType">
+                                <option value="">请选择</option>
+                                <option value="固定价格合同">固定价格合同</option>
+                                <option value="时间材料合同">时间材料合同</option>
+                                <option value="混合合同">混合合同</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn" id="generateBtn">
+                            🚀 开始生成
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card" id="controlPanel" style="display: none;">
+                    <h2>🎮 控制面板</h2>
+                    <div class="btn-group">
+                        <button class="btn" id="pauseBtn">⏸️ 暂停</button>
+                        <button class="btn" id="resumeBtn" style="display: none;">▶️ 继续</button>
+                        <button class="btn btn-danger" id="interruptBtn">⏹️ 中断</button>
+                    </div>
+                </div>
+
+                <div class="card" id="resultPanel" style="display: none;">
+                    <h2>📊 生成结果</h2>
+                    <div id="resultContent"></div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="card">
+                    <h2>📈 生成进度</h2>
+                    
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalChapters">0</div>
+                            <div class="stat-label">总章节数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="completedChapters">0</div>
+                            <div class="stat-label">已完成</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="executionTime">0s</div>
+                            <div class="stat-label">执行时间</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill">0%</div>
+                        </div>
+                        <div style="text-align: center; color: #666;" id="progressText">等待开始...</div>
+                    </div>
+
+                    <div class="chapter-progress" id="chapterProgress">
+                        <!-- Chapter cards will be dynamically inserted here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>📜 实时日志</h2>
+                    <div class="log-container" id="logContainer">
+                        <div class="log-entry">系统已就绪，等待任务...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="streaming.js"></script>
+</body>
+</html>
